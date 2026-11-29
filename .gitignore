@@ -1,0 +1,10 @@
+android/.gradle/
+android/build/
+android/app/build/
+android/local.properties
+.idea/
+*.iml
+web/data/users/
+web/data/users.json
+web/data/attempts.json
+web/data/files/

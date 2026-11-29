@@ -1,0 +1,2 @@
+-keepattributes JavascriptInterface
+-keep class com.webpc.app.MainActivity$Bridge { *; }

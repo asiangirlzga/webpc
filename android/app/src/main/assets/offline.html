@@ -1,0 +1,14 @@
+<!doctype html>
+<html><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Offline</title>
+<style>
+  body{font:16px system-ui,sans-serif;background:#05060f;color:#fff;text-align:center;padding:14vh 22px;margin:0}
+  p{color:#c8c8ee;line-height:1.5}
+  button{font-size:18px;padding:12px 28px;border:0;border-radius:12px;background:#6c5ce7;color:#fff;margin-top:12px}
+</style></head>
+<body>
+  <div style="font-size:64px">📴</div>
+  <h2>No connection</h2>
+  <p>WebPC needs the internet the first time you open it on this phone.<br>After you have signed in once while online, your apps and files work without internet.</p>
+  <button onclick="location.href='webpc://retry'">Try again</button>
+  <script>addEventListener('online', function () { location.href = 'webpc://retry'; });</script>
+</body></html>

@@ -1,0 +1,57 @@
+plugins {
+    id 'com.android.application'
+}
+
+// The address of your WebPC site. Change it here (or build with -PstartUrl=https://example.com/webpc/).
+def startUrl = project.findProperty('startUrl') ?: 'https://webpc.free.nf/'
+def runNumber = (System.getenv('GITHUB_RUN_NUMBER') ?: '1').toInteger()
+
+android {
+    namespace 'com.webpc.app'
+    compileSdk 34
+
+    defaultConfig {
+        applicationId 'com.webpc.app'
+        minSdk 26
+        targetSdk 34
+        versionCode runNumber
+        versionName "1.0.${runNumber}"
+        buildConfigField 'String', 'START_URL', "\"${startUrl}\""
+    }
+
+    buildFeatures {
+        buildConfig true
+    }
+
+    // Signing: uses the keystore in this folder, or your own one if the KEYSTORE_* environment variables are set
+    // (see README). Keeping the same key for every build lets new versions install over old ones.
+    signingConfigs {
+        release {
+            storeFile file(System.getenv('KEYSTORE_FILE') ?: 'release.keystore')
+            storePassword System.getenv('KEYSTORE_PASSWORD') ?: 'webpc-release'
+            keyAlias System.getenv('KEY_ALIAS') ?: 'webpc'
+            keyPassword System.getenv('KEY_PASSWORD') ?: 'webpc-release'
+        }
+    }
+
+    buildTypes {
+        release {
+            minifyEnabled true
+            shrinkResources true
+            proguardFiles getDefaultProguardFile('proguard-android-optimize.txt'), 'proguard-rules.pro'
+            signingConfig signingConfigs.release
+        }
+    }
+
+    compileOptions {
+        sourceCompatibility JavaVersion.VERSION_17
+        targetCompatibility JavaVersion.VERSION_17
+    }
+
+    lint {
+        abortOnError false
+        checkReleaseBuilds false
+    }
+}
+
+// No libraries on purpose: the app is just a thin shell around the system WebView, so the APK stays tiny.

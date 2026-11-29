@@ -1,0 +1,11 @@
+{
+  "name": "WebPC",
+  "short_name": "WebPC",
+  "description": "Your personal computer in the browser",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#05060f",
+  "theme_color": "#6c5ce7",
+  "icons": [{ "src": "icon.svg", "sizes": "any", "type": "image/svg+xml", "purpose": "any" }]
+}

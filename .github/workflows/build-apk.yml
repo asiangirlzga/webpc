@@ -1,0 +1,67 @@
+name: Build Android APK
+
+# Builds the Android app whenever the android/ folder changes (or when you press "Run workflow").
+# The app only loads your live website, so changes to the website (the web/ folder) never need a new APK.
+on:
+  push:
+    branches: [main]
+    paths:
+      - 'android/**'
+      - '.github/workflows/build-apk.yml'
+  workflow_dispatch:
+    inputs:
+      start_url:
+        description: 'Website address the app should open (leave empty for the default)'
+        required: false
+        default: ''
+
+permissions:
+  contents: write   # needed to publish the APK on the Releases page
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - uses: android-actions/setup-android@v3
+
+      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Build release APK
+        working-directory: android
+        env:
+          START_URL: ${{ github.event.inputs.start_url }}
+        run: |
+          chmod +x gradlew
+          if [ -n "$START_URL" ]; then EXTRA="-PstartUrl=$START_URL"; else EXTRA=""; fi
+          ./gradlew --no-daemon --stacktrace assembleRelease $EXTRA
+
+      - name: Check the APK
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          ls -l "$APK"
+          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | head -5
+          cp "$APK" WebPC.apk
+          ls -l WebPC.apk | awk '{print "APK size:", $5, "bytes"}'
+
+      - uses: actions/upload-artifact@v4
+        with:
+          name: WebPC-apk
+          path: WebPC.apk
+
+      - name: Publish on the Releases page
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release delete latest --cleanup-tag --yes 2>/dev/null || true
+          gh release create latest WebPC.apk \
+            --title "WebPC Android app (latest)" \
+            --target "${{ github.sha }}" \
+            --notes "Download **WebPC.apk** on your phone and open it to install (allow installs from this source when Android asks). Build ${{ github.run_number }}."
