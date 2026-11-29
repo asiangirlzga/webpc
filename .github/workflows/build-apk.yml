@@ -52,9 +52,13 @@ jobs:
 
       - name: Check the APK
         run: |
+          set -euo pipefail
           APK=android/app/build/outputs/apk/release/app-release.apk
           ls -l "$APK"
-          "$ANDROID_HOME"/build-tools/*/apksigner verify --print-certs "$APK" | head -5
+          BT=$(ls -d "$ANDROID_HOME"/build-tools/*/ | sort -V | tail -1)
+          # fails the build if the signature is not valid
+          "${BT}apksigner" verify --verbose --print-certs "$APK"
+          "${BT}aapt2" dump badging "$APK" | grep -E "^(package|sdkVersion|targetSdkVersion|application-label:|uses-permission)" || true
           cp "$APK" WebPC.apk
           ls -l WebPC.apk | awk '{print "APK size:", $5, "bytes"}'
 
